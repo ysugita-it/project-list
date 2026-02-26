@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>案件一覧</title>
+
 <style>
 body {
   font-family: -apple-system, BlinkMacSystemFont, sans-serif;
@@ -11,32 +12,104 @@ body {
   padding: 20px;
 }
 h1 { text-align:center; }
+
+.search {
+  display:block;
+  margin:20px auto;
+  padding:10px;
+  width:300px;
+}
+
 .grid {
   display:grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px,1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px,1fr));
   gap:20px;
 }
+
 .card {
   background:white;
   padding:20px;
-  border-radius:12px;
-  box-shadow:0 4px 12px rgba(0,0,0,0.08);
+  border-radius:14px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.08);
+  transition:0.2s;
 }
+
+.card:hover {
+  transform:translateY(-4px);
+}
+
+.meta {
+  font-size:14px;
+  color:#555;
+  margin-bottom:12px;
+  line-height:1.6;
+}
+
+.badge {
+  display:inline-block;
+  padding:4px 8px;
+  border-radius:6px;
+  font-size:12px;
+  margin-right:6px;
+  background:#eef2ff;
+}
+
 </style>
 </head>
 <body>
 
 <h1>案件一覧</h1>
+<input type="text" id="search" class="search" placeholder="キーワード検索">
 
-<div class="grid">
-  <div class="card">
-    <h2>SNS運用サポート</h2>
-    <p>単価：30万円</p>
-    <p>稼働：週3日</p>
-    <p>担当：山田</p>
-    <p>業務内容：投稿作成・分析</p>
-  </div>
-</div>
+<div class="grid" id="projects"></div>
+
+<script>
+
+const sheetURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT2WSZGibHfo4AHqFYWbQHpLqqrCM-181WQpJx22zjPFKr9UzGRPd4fZhtnE4lTTPZ_WsIm7xJpj8wG/pub?output=csv";
+
+fetch(sheetURL)
+  .then(res => res.text())
+  .then(data => {
+    const rows = data.split("\n").slice(1);
+    const container = document.getElementById("projects");
+
+    rows.forEach(row => {
+      const cols = row.split(",");
+      if(cols.length < 7) return;
+
+      const card = document.createElement("div");
+      card.className = "card";
+
+      card.innerHTML = `
+        <h2>${cols[0]}</h2>
+        <div class="meta">
+          <span class="badge">単価：${cols[1]}</span>
+          <span class="badge">経験：${cols[2]}</span><br>
+          エリア：${cols[3]}<br>
+          稼働日数：${cols[4]}<br>
+          担当：${cols[6]}
+        </div>
+        <div>
+          <strong>業務内容</strong><br>
+          ${cols[5]}
+        </div>
+      `;
+
+      container.appendChild(card);
+    });
+  });
+
+document.getElementById("search").addEventListener("input", function(){
+  const keyword = this.value.toLowerCase();
+  document.querySelectorAll(".card").forEach(card=>{
+    card.style.display =
+      card.innerText.toLowerCase().includes(keyword)
+        ? "block"
+        : "none";
+  });
+});
+
+</script>
 
 </body>
 </html>
